@@ -16,7 +16,7 @@
   /><meta name="theme-color" content="#24495d" /><title>Planning MMF</title>
   <main>
     <h1>Planning MMF</h1>
-    <p>Medicina Materno-Fetal · Planificador semanal · Versión 1.0</p>
+    <p>Medicina Materno-Fetal · Planificador semanal · Versión 1.2</p>
     <section class="controls" aria-label="Copia de seguridad">
       <p role="status" id="syncStatus">Abriendo almacenamiento local…</p>
       <button id="retrySync" hidden>Reintentar guardado</button>
@@ -89,28 +89,35 @@
       </p>
       <div id="previous"></div>
       <div id="avail"></div>
-      <p>
-        Turno de tardes extraordinarias (orden de rotación):
-        <input id="rotation" size="45" value="P02, P05, P07, P04, P03" />
-      </p>
-      <p>
-        Posición inicial (0 = primera persona):
-        <input
-          id="cursor"
-          type="number"
-          min="0"
-          value="0"
-          style="width: 65px"
-        />
-        <span id="nextcursor"></span>
-        <button class="secondary" data-action="commitCursor">
-          Guardar siguiente turno
-        </button>
-      </p>
-      <p>
-        Las tardes se asignan solo en días marcados y sin guardia ni ausencia.
-        La jornada deslizada se considera indisponibilidad de mañana.
-      </p>
+      <div id="extraPanel">
+        <h2>Actividades extraordinarias</h2>
+        <input type="hidden" id="rotation" value="P02, P05, P07, P04, P03" />
+        <input type="hidden" id="cursor" value="0" />
+        <p>
+          Hospital y Grande Covián comparten la rotación de tarde. Cada sesión suma una unidad. Elige la demanda diaria arriba. En disponibilidad puedes fijar
+          sesiones manuales dentro de esa demanda. JD es compatible y no suma al
+          balance.
+        </p>
+        <strong id="nextcursor" aria-live="polite"></strong>
+        <p>
+          Los turnos pendientes tienen prioridad. Dar turno elige quién empieza
+          tras el último definitivo. El saldo y la fecha previos se suman al
+          histórico local sin cambiar los plannings.
+        </p>
+        <label
+          ><input type="checkbox" id="compensate" /> Compensar saldos bajos
+          primero, con desempate por rotación</label
+        >
+        <div id="roster"></div>
+        <details>
+          <summary>Histórico de AE, AE CME y JD</summary>
+          <div id="eventsAE"></div>
+        </details>
+        <p>
+          Solo guardar el definitivo consolida las tardes. Vuelve a generar tras
+          cambiar la demanda o disponibilidad.
+        </p>
+      </div>
       <button data-action="generate">Generar planning</button
       ><button class="secondary" data-action="save">
         Guardar configuración</button

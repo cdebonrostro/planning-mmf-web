@@ -1,11 +1,12 @@
 const scope = self.registration.scope;
 const cachePrefix = "planning-mmf-static:" + scope;
-const cacheName = cachePrefix + ":1";
+const cacheName = cachePrefix + ":3";
 const files = [
   "./",
   "./index.html",
   "./app.js",
   "./engine.js",
+  "./extras.js",
   "./storage.js",
   "./style.css",
   "./manifest.webmanifest",

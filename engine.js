@@ -1,3 +1,4 @@
+import { allocate, settings, start, selectNext } from "./extras.js";
 // Civil dates are represented as ISO dates and UTC is used only for arithmetic.
 export function shift(date, days) {
   const value = new Date(date + "T00:00:00Z");
@@ -210,43 +211,12 @@ export function schedule(input) {
         best = { ...weeks[0], jd, hospitalDay };
     }
   }
-  let cursor = rotation.length
-    ? ((input.cursor % rotation.length) + rotation.length) % rotation.length
-    : 0;
-  const skipped = [];
-  const afternoons = days.map((day, d) => {
-    const allowed = (i) =>
-      people[i]?.active && people[i].ae && day.status[i] === "Disponible";
-    const assigned = day.ae.flatMap((count, i) =>
-      allowed(i) ? Array(Math.min(count, day.doubleAE[i] ? 2 : 1)).fill(i) : [],
-    );
-    while (assigned.length < day.evenings) {
-      let found = false;
-      for (let step = 0; step < rotation.length; step++) {
-        const index = (cursor + step) % rotation.length;
-        const i = rotation[index];
-        if (!allowed(i) || assigned.includes(i)) {
-          skipped.push({
-            day: d,
-            person: i,
-            reason: assigned.includes(i) ? "Ya tiene AE" : day.status[i],
-          });
-          continue;
-        }
-        assigned.push(i);
-        cursor = (index + 1) % rotation.length;
-        found = true;
-        break;
-      }
-      if (!found) assigned.push(-1);
-    }
-    return assigned;
-  });
+  const state = input.extraState || start(settings({ order: rotation }));
+  if (!input.extraState && input.cursor)
+    selectNext(state, rotation[input.cursor % rotation.length]);
   return {
     ...best,
-    afternoons,
-    cursor,
-    skipped,
+    ...allocate(state, days, people),
     required: days.map((day) => day.tasks),
   };
 }

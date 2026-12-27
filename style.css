@@ -348,3 +348,114 @@ input,
 select {
   font-size: 16px;
 }
+
+#extraPanel {
+  margin: 1.5rem 0;
+}
+#nextcursor {
+  display: block;
+  font-size: 1.15rem;
+  color: #175c72;
+}
+#roster article {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.8rem;
+  margin: 0.6rem 0;
+  background: #f6fafb;
+  border: 1px solid #dce4e9;
+  border-radius: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+#roster article.next {
+  background: #e2f5ef;
+  border-color: #287568;
+}
+#roster .fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+#roster label {
+  display: grid;
+  font-size: 0.84rem;
+}
+#roster input {
+  box-sizing: border-box;
+  min-height: 44px;
+  width: 9.5rem;
+  min-width: 0;
+}
+#roster input[type="number"] {
+  width: 5.5rem;
+}
+#roster button {
+  min-width: 44px;
+  margin: 2px;
+}
+#roster button:disabled {
+  opacity: 0.4;
+}
+#extraPanel summary {
+  padding: 1rem 0;
+  cursor: pointer;
+  font-weight: bold;
+}
+#eventsAE {
+  max-height: 22rem;
+  overflow: auto;
+}
+#eventsAE div {
+  padding: 0.6rem 0;
+  border-top: 1px solid #dce4e9;
+  overflow-wrap: anywhere;
+}
+#eventsAE span {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  margin: 0 0.4rem;
+}
+.aecme {
+  background: #baeee8;
+  color: #095953;
+}
+.pm,
+.mini {
+  flex-wrap: wrap;
+}
+.pm span,
+.mini button {
+  white-space: nowrap;
+}
+.daybox b {
+  display: block;
+  margin-top: 0.55rem;
+}
+.daygrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+}
+@media (max-width: 600px) {
+  body {
+    margin: 8px;
+  }
+  section {
+    padding: 12px;
+  }
+  #roster .fields {
+    gap: 0.3rem;
+  }
+  .mini button,
+  .choices button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  #avail th:first-child {
+    max-width: 6rem;
+    overflow-wrap: anywhere;
+  }
+}
