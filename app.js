@@ -77,14 +77,12 @@ $("avail").innerHTML =
     )
     .join("") +
   "</table>";
-$("previous").innerHTML =
-  "<p><b>Guardias del fin de semana anterior</b></p>" +
-  names
-    .map(
-      (n, i) =>
-        `<span style="display:inline-block;margin:5px"><span data-profile-label="${i}">${n}</span> <label><input type="checkbox" id="prevS${i}"> S</label> <label><input type="checkbox" id="prevD${i}"> D</label></span>`,
-    )
-    .join("");
+$("previous").innerHTML = names
+  .map(
+    (n, i) =>
+      `<span style="display:inline-block;margin:5px"><span data-profile-label="${i}">${n}</span> <label><input type="checkbox" id="prevS${i}"> S</label> <label><input type="checkbox" id="prevD${i}"> D</label></span>`,
+  )
+  .join("");
 const activities = [
   "Planta",
   "Consulta 4",
@@ -143,6 +141,32 @@ const planPrefix = "mmf-plan-";
 const read = (key) => workspace[key] ?? null;
 const profile = (i) => workspace["mmf-profiles"]?.[names[i]] || names[i];
 
+// A saved planning keeps its own labels. Eligibility and balances use stable IDs.
+let planLabels = {};
+const planProfile = i => planLabels[names[i]] || profile(i);
+function storedLabels(raw) {
+  return Object.fromEntries(names
+    .filter(id => typeof raw?.[id] === "string" && raw[id].trim())
+    .map(id => [id, raw[id].trim().slice(0,70)]));
+}
+function preservePreviousName(id, previous) {
+  const remember = plan => {
+    if (plan?.cells) (plan.planLabels ??= {})[id] ??= previous;
+  };
+  for (const [key, plan] of Object.entries(workspace)) {
+    if (!key.startsWith(planPrefix)) continue;
+    remember(plan);
+    const draft = workspace["mmf-draft"]?.[plan.config.week];
+    if (draft?.cells && JSON.stringify(draft.cells) === JSON.stringify(plan.cells)
+        && JSON.stringify(draft.afternoons) === JSON.stringify(plan.afternoons)) {
+      remember(draft);
+      if (openWeek === plan.config.week) planLabels[id] ??= previous;
+    }
+  }
+  for (const versions of Object.values(workspace["mmf-versions"] || {}))
+    versions.forEach(remember);
+}
+
 const escapeHtml = (value) =>
   value
     .replaceAll("&", "&amp;")
@@ -151,7 +175,7 @@ const escapeHtml = (value) =>
 $("profiles").innerHTML = names
   .map(
     (id, i) =>
-      `<label>${id} <input data-profile="${i}" type="text" maxlength="70" autocomplete="off" placeholder="${id}"></label>`,
+      `<label><input aria-label="${id}" data-profile="${i}" type="text" maxlength="70" autocomplete="off" placeholder="${id}"></label>`,
   )
   .join("");
 let slots = [];
@@ -222,12 +246,15 @@ function ledger(before = "9999-12-31") {
     if (week in opt.picks) selectNext(state, opt.picks[week]);
     const plan = workspace[planPrefix + week];
     if (!plan || week === before) continue;
+    const first = state.history.length;
     readSlots(plan).forEach((day, d) => {
       const date = shift(week, d);
       if (d === 3 && plan.autoPerson >= 0)
         state.history.push({ date, id: plan.autoPerson, kind: "jd" });
       for (const slot of day) record(state, slot, date);
     });
+    for (const event of state.history.slice(first))
+      event.label = plan.planLabels?.[names[event.id]] || profile(event.id);
     if (opt.legacy?.week === week) selectNext(state, opt.legacy.id);
   }
   return state;
@@ -267,7 +294,7 @@ function showAE() {
       .reverse()
       .map(
         (e) =>
-          `<div><time>${e.date}</time> ${badge(e.kind)} <b>${escapeHtml(profile(e.id))}</b>${e.manual ? " · Manual" : ""}</div>`,
+          `<div><time>${e.date}</time> ${badge(e.kind)} <b>${escapeHtml(e.label)}</b>${e.manual ? " · Manual" : ""}</div>`,
       )
       .join("") || "Sin actividades definitivas.";
 }
@@ -317,6 +344,10 @@ function refreshProfiles() {
     input.value =
       workspace["mmf-profiles"]?.[names[Number(input.dataset.profile)]] || "";
   }
+  names.forEach((_,i) => {
+    $("active"+i).setAttribute("aria-label", "Activo " + profile(i));
+    activities.forEach((task,t) => $("skill"+i+"_"+t).setAttribute("aria-label", profile(i)+" "+task));
+  });
   updatePlanningLabels();
   refreshButtons();
 }
@@ -324,7 +355,7 @@ function updatePlanningLabels() {
   document
     .querySelectorAll(".planning [data-profile-label]")
     .forEach((label) => {
-      label.textContent = profile(Number(label.dataset.profileLabel));
+      label.textContent = planProfile(Number(label.dataset.profileLabel));
     });
   delete $("viewItem").dataset.mode;
   applyView();
@@ -352,6 +383,82 @@ $("hystDays").innerHTML = ds
     (day, d) => `<label><input type="checkbox" id="hyst${d}"> ${day}</label>`,
   )
   .join("");
+$("hystDays").insertAdjacentHTML(
+  "afterbegin",
+  '<button id="noHyst" type="button">Sin quirófano</button>',
+);
+$("noHyst").onclick = () => {
+  for (let d = 0; d < 5; d++) $("hyst" + d).checked = false;
+  updateAgenda();
+  queueDraft();
+};
+$("hystDays").onchange = updateAgenda;
+for (const b of document.querySelectorAll("[data-shift]")) {
+  b.onclick = () => {
+    $("week").value = shift($("week").value || monday, Number(b.dataset.shift));
+    $("week").dispatchEvent(new Event("change", { bubbles: true }));
+  };
+}
+const dayCards = [...document.querySelectorAll(".daybox")];
+const dayTabs = dayCards.map((card, d) => {
+  const b = document.createElement("button");
+  b.onclick = () => selectDay(d);
+  b.setAttribute("aria-label", ds[d]);
+  $("dayTabs").append(b);
+  return b;
+});
+function selectDay(d) {
+  dayTabs.forEach((b, i) => {
+    b.setAttribute("aria-pressed", i === d);
+    dayCards[i].classList.toggle("current", i === d);
+  });
+}
+selectDay(0);
+const periodFormat = new Intl.DateTimeFormat("es-ES", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+function updateAgenda() {
+  const week = $("week").value || monday;
+  $("period").textContent = periodFormat.formatRange(
+    new Date(week),
+    new Date(shift(week, 6)),
+  );
+  let ae = 0,
+    cme = 0,
+    hasHyst = false;
+  dayCards.forEach((card, d) => {
+    const date = shift(week, d);
+    const number = Number(date.slice(-2));
+    card.querySelector("b").textContent = ds[d] + " " + number;
+    dayTabs[d].textContent = ds[d].slice(0, 3) + " " + number;
+    if (!closedHoliday(d)) {
+      ae += Number($("eve" + d).value);
+      cme += Number($("cmeCount" + d).value);
+    }
+    hasHyst ||= $("hyst" + d).checked;
+  });
+  $("totals").textContent = ae + " AE hospital · " + cme + " AE CME";
+  $("noHyst").classList.toggle("active", !hasHyst);
+  $("noHyst").setAttribute("aria-pressed", !hasHyst);
+}
+$("days").onchange = updateAgenda;
+const links = [...document.querySelectorAll("nav a")];
+function trackSection() {
+  const active =
+    links
+      .filter((a) => $(a.hash.slice(1)).getBoundingClientRect().top <= 100)
+      .at(-1) || links[0];
+  for (const a of links) {
+    if (a === active) a.setAttribute("aria-current", "location");
+    else a.removeAttribute("aria-current");
+  }
+}
+window.addEventListener("scroll", trackSection, { passive: true });
+trackSection();
+
 $("skills").innerHTML =
   "<table><tr><th>Facultativo</th><th>Activo</th>" +
   activities.map((task) => `<th>${task}</th>`).join("") +
@@ -475,6 +582,7 @@ function generate() {
   const week = $("week").value;
   if (!week || new Date(week + "T00:00:00Z").getUTCDay() !== 1)
     return notify("Selecciona un lunes.");
+  planLabels = {};
   autoPerson = -1;
   for (const cell of document.querySelectorAll("[data-lock]:checked")) {
     locks.set(cell.dataset.lock, $("r" + cell.dataset.lock).innerText);
@@ -531,10 +639,7 @@ function generate() {
     combine: $("combine").checked,
     office: $("office").checked,
     autoJD: $("autoJD").checked,
-    jdRotation: $("jdRotation")
-      .value.split(",")
-      .map((name) => names.indexOf(name.trim()))
-      .filter((i) => i >= 0 && jdAllowed(i)),
+    jdRotation: jdSequence(),
     hospital: $("nocme").value,
   });
   ({ result, required } = plan);
@@ -586,7 +691,7 @@ function applyView() {
       ...(value === "day"
         ? ds
         : value === "person"
-          ? names.map((_, i) => profile(i))
+          ? names.map((_, i) => planProfile(i))
           : []
       ).map((label, i) => new Option(label, i)),
     );
@@ -624,7 +729,7 @@ function render() {
       .map(
         (n, i) =>
           "<tr><th>" +
-          `<span data-profile-label="${i}">${escapeHtml(profile(i))}</span>` +
+          `<span data-profile-label="${i}">${escapeHtml(planProfile(i))}</span>` +
           "</th>" +
           ds
             .map((_, d) => {
@@ -688,7 +793,7 @@ function validate() {
     for (let d = 0; d < 5; d++)
       if (autoRest(i, d) && +$(`override${i}_${d}`).value)
         alerts.push(
-          ds[d] + ": libranza anulada excepcionalmente — " + profile(i),
+          ds[d] + ": libranza anulada excepcionalmente — " + planProfile(i),
         );
   for (let d = 0; d < 5; d++) {
     if (closedHoliday(d)) continue;
@@ -715,7 +820,7 @@ function validate() {
           alerts.push(
             ds[d] +
               ": " +
-              profile(i) +
+              planProfile(i) +
               " sin habilitación o disponibilidad para " +
               task,
           );
@@ -733,7 +838,7 @@ function validate() {
         alerts.push(
           ds[d] +
             ": confirma que queda tiempo protegido para el comité de " +
-            profile(i) +
+            planProfile(i) +
             ".",
         );
       }
@@ -758,18 +863,18 @@ function validate() {
           $("combine").checked
         )
       )
-        alerts.push(ds[d] + ": posible colisión de " + profile(i));
+        alerts.push(ds[d] + ": posible colisión de " + planProfile(i));
       if (a.includes("Planta") && a.length > 1)
         alerts.push(
           ds[d] +
             ": " +
-            profile(i) +
+            planProfile(i) +
             " comparte planta con " +
             a.filter((t) => t !== "Planta").join(", ") +
             ", revisar cobertura efectiva",
         );
       if (i === 3 && a.some((t) => ["Planta", "Planta 2"].includes(t)))
-        alerts.push(ds[d] + ": " + profile(i) + " no puede cubrir planta");
+        alerts.push(ds[d] + ": " + planProfile(i) + " no puede cubrir planta");
     }
     if (
       required[d].includes("Planta") &&
@@ -787,7 +892,7 @@ function validate() {
         ae = slots[d].some((a) => a.id === i),
         st = status(i, d);
       if ((jd || ae) && !["Disponible", "Jornada deslizada"].includes(st))
-        alerts.push(ds[d] + ": revisar tarde de " + profile(i) + " por " + st);
+        alerts.push(ds[d] + ": revisar tarde de " + planProfile(i) + " por " + st);
     }
     if (
       d === 3 &&
@@ -816,7 +921,7 @@ function csv(share = false) {
   let rows = [
     ["Facultativo", ...ds],
     ...names.map((_, i) => [
-      profile(i),
+      planProfile(i),
       ...ds.map(
         (_, d) =>
           $(`r${i}_${d}`).innerText +
@@ -832,7 +937,7 @@ function csv(share = false) {
             (a) =>
               labels[a.kind] +
               " " +
-              (a.id < 0 ? "SIN COBERTURA" : profile(a.id)),
+              (a.id < 0 ? "SIN COBERTURA" : planProfile(a.id)),
           )
           .join(" / "),
       ),
@@ -867,18 +972,70 @@ function choices(id, items) {
   for (const [value, label] of items) {
     let b = document.createElement("button");
     b.type = "button";
-    b.textContent = label;
+    if (/^(eve|cmeCount)/.test(id)) {
+      b.textContent = value;
+      b.setAttribute("aria-label", label + " " + ds[Number(id.at(-1))]);
+    } else b.textContent = label;
     b.className = $(id).value === value ? "active" : "";
     b.setAttribute("aria-pressed", String($(id).value === value));
     b.onclick = () => {
       $(id).value = value;
       refreshButtons();
+      root.querySelector(".active")?.focus({ preventScroll: true });
       queueDraft();
     };
     root.append(b);
   }
 }
+function jdSequence() {
+  return [...new Set($("jdRotation").value.split(",")
+    .map(token => names.indexOf(token.trim()))
+    .filter(i => i >= 0 && jdAllowed(i)))];
+}
+
+function renderJDOrder() {
+  const order = jdSequence();
+  const root = $("jdOrder");
+  root.replaceChildren();
+  for (const [pos,i] of order.entries()) {
+    const row = document.createElement("li");
+    const label = document.createElement("span");
+    label.textContent = profile(i);
+    row.append(label);
+    for (const delta of [-1,1]) {
+      const button = document.createElement("button");
+      button.className = "secondary";
+      button.textContent = delta < 0 ? "↑" : "↓";
+      button.setAttribute("aria-label", (delta < 0 ? "Subir " : "Bajar ") + profile(i) + " en jornada deslizada");
+      const next = pos + delta;
+      button.disabled = next < 0 || next >= order.length;
+      button.onclick = () => {
+        [order[pos],order[next]] = [order[next],order[pos]];
+        $("jdRotation").value = order.map(id => names[id]).join(", ");
+        renderJDOrder();
+        queueDraft();
+      };
+      row.append(button);
+    }
+    root.append(row);
+  }
+  for (const [i,id] of names.entries()) {
+    if (!jdAllowed(i) || order.includes(i)) continue;
+    const row = document.createElement("li");
+    const add = document.createElement("button");
+    add.textContent = "Añadir " + profile(i);
+    add.onclick = () => {
+      $("jdRotation").value = [...order.map(j => names[j]),id].join(", ");
+      renderJDOrder();
+      queueDraft();
+    };
+    row.append(add);
+    root.append(row);
+  }
+}
 function refreshButtons() {
+  renderJDOrder();
+  updateAgenda();
   for (let d = 0; d < 5; d++)
     choices("eve" + d, [
       ["0", "Sin AE"],
@@ -921,6 +1078,7 @@ function refreshButtons() {
     let v = $(b.dataset.status).value;
     let [i, d] = b.dataset.status.slice(1).split("_").map(Number);
     b.textContent = status(i, d);
+    b.dataset.state = b.textContent;
     b.classList.toggle("changed", status(i, d) !== "Disponible");
   });
 }
@@ -1004,6 +1162,7 @@ function load() {
 function snapshot() {
   return {
     config: config(),
+    planLabels: {...planLabels},
     result,
     required,
     afternoons,
@@ -1020,6 +1179,7 @@ function archivePlan() {
   finalizeWeek();
 }
 function applyPlan(o) {
+  planLabels = storedLabels(o.planLabels);
   locks = new Map(Object.entries(o.locks || {}));
   applyConfig({ ...initialConfig, ...o.config });
   slots = readSlots(o);
@@ -1338,6 +1498,7 @@ function migratePlan(value) {
   );
   return {
     config,
+    planLabels: storedLabels(value.planLabels),
     result: value.result,
     required: value.required,
     afternoons,
@@ -1369,12 +1530,7 @@ async function importHistory(input) {
       else if (key === "mmf-profiles") {
         if (!value || typeof value !== "object" || Array.isArray(value))
           throw Error("Perfiles inválidos.");
-        updates[key] = Object.fromEntries(
-          names
-            .filter((id) => typeof value[id] === "string")
-            .map((id) => [id, value[id].trim().slice(0, 70)])
-            .filter(([, label]) => label),
-        );
+        updates[key] = storedLabels(value);
       } else if (key === "mmf-template") updates[key] = migrateConfig(value);
       else if (key === "mmf-draft" || key === "mmf-versions") {
         updates[key] = Object.fromEntries(
@@ -1427,6 +1583,20 @@ async function importHistory(input) {
     const keys = Object.keys(updates);
     if (!keys.length)
       throw Error("La copia no contiene registros compatibles.");
+    if (keys.length === 1 && keys[0] === "mmf-profiles") {
+      const current = workspace["mmf-profiles"] || {};
+      const additions = Object.entries(updates["mmf-profiles"]).filter(([id]) => !current[id]);
+      if (!additions.length) {
+        $("historyStatus").textContent = "Los perfiles ya tienen nombre. No se ha modificado nada.";
+        return;
+      }
+      if (!confirm("¿Completar " + additions.length + " perfiles sin cambiar los nombres existentes?")) return;
+      workspace["mmf-profiles"] = {...current,...Object.fromEntries(additions)};
+      refreshProfiles();
+      if (result.length) validate();
+      $("historyStatus").textContent = await changed() ? "Nombres guardados en este dispositivo." : "Comprueba el estado del guardado local.";
+      return;
+    }
     const duplicates = keys.filter((key) => key in workspace);
     if (
       !confirm(
@@ -1632,6 +1802,10 @@ window.addEventListener("beforeunload", (e) => {
 });
 
 function statusSync(message) {
+  $("syncStatus").classList.toggle(
+    "saved",
+    message === "Guardado en este dispositivo",
+  );
   $("syncStatus").textContent = message;
 }
 let writeQueue = Promise.resolve(true);
@@ -1723,6 +1897,7 @@ function finalizeWeek() {
     return notify(
       "Han cambiado las tardes o la disponibilidad. Genera el planning de nuevo antes de confirmar.",
     );
+  planLabels = {...storedLabels(workspace["mmf-profiles"]), ...planLabels};
   const current = snapshot();
   if (
     workspace[key] &&
@@ -1764,6 +1939,7 @@ function showRevisions() {
   });
 }
 function openDraft(week) {
+  planLabels = {};
   openWeek = week;
   dirty = false;
   locks = new Map();
@@ -1846,6 +2022,7 @@ document.addEventListener("change", (event) => {
     const profiles = (workspace["mmf-profiles"] ??= {});
     const id = names[Number(target.dataset.profile)];
     const value = target.value.trim();
+    if (profiles[id] && profiles[id] !== value) preservePreviousName(id, profiles[id]);
     if (value) profiles[id] = value;
     else delete profiles[id];
     refreshProfiles();
@@ -1865,7 +2042,7 @@ document.addEventListener("change", (event) => {
     }
     openDraft(week);
     queueDraft();
-  } else if (target.tagName === "INPUT" && target.type !== "file") queueDraft();
+  } else if (target.tagName === "INPUT" && target.id && target.type !== "file") queueDraft();
 });
 $("out").addEventListener("input", (event) => {
   if (event.target.id?.startsWith("r") && locks.has(event.target.id.slice(1)))
@@ -1877,7 +2054,10 @@ const actions = {
   toggleJD,
   toggleAE,
 
-  generate,
+  generate: () => {
+    generate();
+    if (result.length) $("planning").scrollIntoView();
+  },
   save,
   load,
   archivePlan,

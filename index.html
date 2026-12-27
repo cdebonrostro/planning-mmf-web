@@ -14,89 +14,158 @@
     rel="stylesheet"
     href="./style.css"
   /><meta name="theme-color" content="#24495d" /><title>Planning MMF</title>
-  <main>
-    <h1>Planning MMF</h1>
-    <p>Medicina Materno-Fetal · Planificador semanal · Versión 1.2</p>
-    <section class="controls" aria-label="Copia de seguridad">
-      <p role="status" id="syncStatus">Abriendo almacenamiento local…</p>
-      <button id="retrySync" hidden>Reintentar guardado</button>
-      <button id="acceptRemote" hidden>Recargar datos de este navegador</button>
-      <button data-action="exportHistory">
-        Descargar copia completa (JSON)
-      </button>
-      <button id="shareBackup" data-action="shareHistory" hidden>
-        Compartir copia completa
-      </button>
-      <label
-        >Recuperar copia JSON
-        <input
-          type="file"
-          accept=".json,application/json"
-          data-import="importHistory"
-        />
-      </label>
-      <p id="historyStatus" role="status"></p>
-    </section>
-    <section class="controls">
-      <h2>1. Semana y agenda</h2>
-      <label>Lunes de la semana <input id="week" type="date" /></label>
-      <label><input type="checkbox" id="pgr" /> MARECU el jueves</label>
-      <p>Quirófano ginecológico del miércoles</p>
-      <input type="hidden" id="gyn" value="Nadie" />
-      <div id="gynButtons" class="choices"></div>
-      <p>
-        Día de <span data-profile-label="3">P04</span> en hospital (preferencia)
-      </p>
-      <input type="hidden" id="nocme" value="auto" />
-      <div id="nocmeButtons" class="choices"></div>
-      <div id="days"></div>
-      <details>
-        <summary>Perfiles locales y competencias</summary>
+  <body>
+    <header class="mast controls">
+      <div class="wrap">
+        <div class="brand">
+          <svg viewBox="0 0 32 32" width="42" height="42" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="#08786f" />
+            <path
+              d="M7 10Q7 8 9 8H23Q25 8 25 10V23Q25 25 23 25H9Q7 25 7 23ZM7 13H25M12 6V10M20 6V10M12 19L15 22 21 16"
+              stroke="white"
+              fill="none"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <div>
+            <h1>Planning MMF</h1>
+            <small>Medicina Materno-Fetal · Versión 1.3</small>
+          </div>
+        </div>
+        <div class="sync">
+          <span role="status" id="syncStatus"
+            >Abriendo almacenamiento local…</span
+          >
+          <button id="retrySync" hidden>Reintentar guardado</button>
+          <button id="acceptRemote" hidden>
+            Recargar datos de este navegador
+          </button>
+        </div>
+      </div>
+    </header>
+    <nav class="controls" aria-label="Secciones">
+      <div class="wrap">
+        <a href="#agenda">Agenda</a><a href="#equipo">Disponibilidad</a
+        ><a href="#extraPanel">Rotación</a><a href="#planning">Planning</a
+        ><a href="#archivo">Histórico</a><a href="#copias">Copias</a>
+      </div>
+    </nav>
+    <main>
+      <div id="agenda" class="controls weekbar">
+        <div>
+          <small>SEMANA DEL</small>
+          <h2 id="period"></h2>
+        </div>
+        <div class="datebox">
+          <button data-shift="-7" aria-label="Semana anterior">‹</button>
+          <input aria-label="Lunes de la semana" id="week" type="date" />
+          <button data-shift="7" aria-label="Semana siguiente">›</button>
+        </div>
+        <button class="generate" data-action="generate">
+          Generar planning
+        </button>
+      </div>
+      <section class="controls surgery">
+        <div>
+          <h2>Quirófano ginecológico</h2>
+          <p>Miércoles · Elige quién lo cubre.</p>
+          <input type="hidden" id="gyn" value="Nadie" />
+          <div
+            id="gynButtons"
+            class="choices"
+            role="group"
+            aria-label="Responsable del quirófano ginecológico"
+          ></div>
+        </div>
+        <div>
+          <h2>Quirófano de histeroscopias</h2>
+          <p>Marca uno o varios días de la semana.</p>
+          <div
+            id="hystDays"
+            class="choices"
+            role="group"
+            aria-label="Días de histeroscopias"
+          ></div>
+        </div>
+      </section>
+      <section class="controls daily">
+        <div class="row">
+          <h2>Agenda diaria</h2>
+          <span id="totals" aria-live="polite"></span>
+        </div>
+        <div id="dayTabs" aria-label="Día de la agenda"></div>
+        <div id="days"></div>
+        <div class="preferences">
+          <div>
+            <h3>Día de <span data-profile-label="3">P04</span> en hospital</h3>
+            <input type="hidden" id="nocme" value="auto" />
+            <div id="nocmeButtons" class="choices"></div>
+          </div>
+          <label><input type="checkbox" id="pgr" /> MARECU el jueves</label>
+        </div>
+        <details>
+          <summary>Jornada deslizada y criterios de reparto</summary>
+          <p>
+            Jornada deslizada del jueves:
+            <input type="checkbox" id="autoJD" class="toggle" />
+            <label for="autoJD">Asignar automáticamente</label>
+          </p>
+          <h3>Orden de jornada deslizada</h3>
+          <input type="hidden" id="jdRotation" value="P02, P05, P06, P07, P03, P08" />
+          <ol id="jdOrder"></ol>
+          <p>
+            <label
+              ><input type="checkbox" id="combine" checked /> Admitir planta +
+              3D, versiones o quirófano (revisar carga)</label
+            >
+            <label
+              ><input type="checkbox" id="office" checked /> Intentar reservar
+              despacho de jefatura</label
+            >
+          </p>
+        </details>
+        <details>
+          <summary>Perfiles locales y competencias</summary>
+          <p>
+            Edita el nombre y pulsa fuera del campo para guardarlo en este dispositivo.
+            Los definitivos conservan el nombre anterior. El nuevo nombre mantiene las competencias, los turnos y el saldo del perfil.
+          </p>
+          <div id="profiles"></div>
+          <div id="skills"></div>
+        </details>
+        <div class="actions">
+          <button class="secondary" data-action="save">
+            Guardar configuración
+          </button>
+          <button class="secondary" data-action="load">
+            Recuperar configuración
+          </button>
+        </div>
+      </section>
+      <section class="controls" id="equipo">
+        <h2>Disponibilidad y compromisos</h2>
         <p>
-          Introduce los nombres o alias de tus perfiles. Usa los códigos P01–P08
-          en las rotaciones.
+          Pulsa un estado para cambiarlo. La guardia permite trabajar por la
+          mañana y calcula la libranza del día siguiente.
         </p>
-        <div id="profiles"></div>
-        <div id="skills"></div>
-      </details>
-      <p>
-        Jornada deslizada del jueves:
-        <input type="checkbox" id="autoJD" class="toggle" />
-        <label for="autoJD">Asignar automáticamente</label>
-        <label
-          >Orden JD <input id="jdRotation" value="P02, P05, P06, P07, P03, P08"
-        /></label>
-      </p>
-      <p>Quirófano de histeroscopias:</p>
-      <div id="hystDays" class="choices"></div>
-      <p>
-        <label
-          ><input type="checkbox" id="combine" checked /> Admitir planta + 3D,
-          versiones o quirófano (revisar carga)</label
-        >
-        <label
-          ><input type="checkbox" id="office" checked /> Intentar reservar
-          despacho de jefatura</label
-        >
-      </p>
-    </section>
-    <section class="controls">
-      <h2>2. Disponibilidad y compromisos</h2>
-      <p>
-        La guardia permite actividad de mañana; la libranza del día siguiente se
-        calcula automáticamente a partir de las guardias registradas. Si la
-        semana anterior falta, indica aquí sus guardias de sábado y domingo.
-      </p>
-      <div id="previous"></div>
-      <div id="avail"></div>
-      <div id="extraPanel">
+        <details>
+          <summary>Guardias del fin de semana anterior</summary>
+          <p>Indícalas si falta el planning de la semana anterior.</p>
+          <div id="previous"></div>
+        </details>
+        <div id="avail"></div>
+      </section>
+      <section class="controls" id="extraPanel">
         <h2>Actividades extraordinarias</h2>
         <input type="hidden" id="rotation" value="P02, P05, P07, P04, P03" />
         <input type="hidden" id="cursor" value="0" />
         <p>
-          Hospital y Grande Covián comparten la rotación de tarde. Cada sesión suma una unidad. Elige la demanda diaria arriba. En disponibilidad puedes fijar
-          sesiones manuales dentro de esa demanda. JD es compatible y no suma al
-          balance.
+          Hospital y Grande Covián comparten la rotación de tarde. Cada sesión
+          suma una unidad. Elige la demanda diaria arriba. En disponibilidad
+          puedes fijar sesiones manuales dentro de esa demanda. JD es compatible
+          y no suma al balance.
         </p>
         <strong id="nextcursor" aria-live="polite"></strong>
         <p>
@@ -117,79 +186,104 @@
           Solo guardar el definitivo consolida las tardes. Vuelve a generar tras
           cambiar la demanda o disponibilidad.
         </p>
-      </div>
-      <button data-action="generate">Generar planning</button
-      ><button class="secondary" data-action="save">
-        Guardar configuración</button
-      ><button class="secondary" data-action="load">
-        Recuperar configuración
-      </button>
-    </section>
-    <section>
-      <h2>3. Planning semanal</h2>
-      <div class="controls" id="views">
-        <label
-          >Vista
-          <select id="view">
-            <option value="week">Semanal</option>
-            <option value="day">Por día</option>
-            <option value="person">Por facultativo</option>
-          </select></label
+        <button
+          class="generate"
+          data-action="generate"
+          aria-label="Generar y ver planning"
         >
+          Generar y ver planning
+        </button>
+      </section>
+      <section id="planning">
+        <h2>Planning semanal</h2>
+        <div class="controls" id="views">
+          <label class="showLocks"><input type="checkbox" /> Mostrar bloqueos</label>
+          <label
+            >Vista
+            <select id="view">
+              <option value="week">Semanal</option>
+              <option value="day">Por día</option>
+              <option value="person">Por facultativo</option>
+            </select></label
+          >
+          <label
+            ><span id="viewLabel"></span>
+            <select id="viewItem" hidden></select
+          ></label>
+        </div>
+        <div id="out">
+          Introduce las disponibilidades y pulsa Generar planning.
+        </div>
+        <div id="alerts"></div>
+        <p id="feedback" role="status"></p>
+        <div class="controls">
+          <button data-action="archivePlan">Guardar planning definitivo</button
+          ><button class="secondary" data-action="restorePlan">
+            Recuperar planning de esta semana</button
+          ><button class="secondary" data-action="backupPlan">
+            Descargar copia del planning</button
+          ><label
+            >Importar copia
+            <input type="file" accept=".json" data-import="importPlan"
+          /></label>
+        </div>
+        <button class="controls secondary" data-action="review">
+          Revisar edición manual</button
+        ><button class="controls secondary" data-action="printPlan">
+          Imprimir</button
+        ><button class="controls secondary" data-action="downloadPDF">
+          Descargar PDF</button
+        ><button
+          class="controls secondary"
+          id="sharePDF"
+          data-action="sharePDF"
+          hidden
+        >
+          Compartir PDF</button
+        ><button class="controls secondary" data-action="csv">
+          Exportar CSV</button
+        ><button
+          class="controls secondary"
+          id="shareCSV"
+          data-action="shareCSV"
+          hidden
+        >
+          Compartir CSV
+        </button>
+      </section>
+      <section class="controls" id="archivo">
+        <h2>Histórico de plannings</h2>
+        <div id="history"></div>
+        <div id="revisions"></div>
+      </section>
+      <section class="controls" id="copias">
+        <h2>Copias de seguridad</h2>
+        <p>
+          Incluyen perfiles, configuraciones, borradores e histórico. Guarda el
+          archivo en un lugar privado.
+        </p>
+        <button data-action="exportHistory">
+          Descargar copia completa (JSON)
+        </button>
+        <button id="shareBackup" data-action="shareHistory" hidden>
+          Compartir copia completa
+        </button>
         <label
-          ><span id="viewLabel"></span>
-          <select id="viewItem" hidden></select
-        ></label>
-      </div>
-      <div id="out">
-        Introduce las disponibilidades y pulsa Generar planning.
-      </div>
-      <div id="alerts"></div>
-      <p id="feedback" role="status"></p>
-      <div class="controls">
-        <button data-action="archivePlan">Guardar planning definitivo</button
-        ><button class="secondary" data-action="restorePlan">
-          Recuperar planning de esta semana</button
-        ><button class="secondary" data-action="backupPlan">
-          Descargar copia del planning</button
-        ><label
-          >Importar copia
-          <input type="file" accept=".json" data-import="importPlan"
-        /></label>
-      </div>
-      <button class="controls secondary" data-action="review">
-        Revisar edición manual</button
-      ><button class="controls secondary" data-action="printPlan">
-        Imprimir</button
-      ><button class="controls secondary" data-action="downloadPDF">
-        Descargar PDF</button
-      ><button
-        class="controls secondary"
-        id="sharePDF"
-        data-action="sharePDF"
-        hidden
-      >
-        Compartir PDF</button
-      ><button class="controls secondary" data-action="csv">Exportar CSV</button
-      ><button
-        class="controls secondary"
-        id="shareCSV"
-        data-action="shareCSV"
-        hidden
-      >
-        Compartir CSV
-      </button>
-    </section>
-    <section class="controls">
-      <h2>4. Histórico de plannings</h2>
-      <div id="history"></div>
-      <div id="revisions"></div>
-    </section>
-  </main>
-  <dialog id="statusDialog">
-    <h2 id="statusTitle">Disponibilidad</h2>
-    <div id="statusButtons" class="choices"></div>
-    <button class="secondary" data-action="cancelDialog">Cancelar</button>
-  </dialog>
-  <script type="module" src="./app.js"></script>
+          >Recuperar copia JSON
+          <input
+            type="file"
+            accept=".json,application/json"
+            data-import="importHistory"
+          />
+        </label>
+        <p id="historyStatus" role="status"></p>
+      </section>
+    </main>
+    <dialog id="statusDialog">
+      <h2 id="statusTitle">Disponibilidad</h2>
+      <div id="statusButtons" class="choices"></div>
+      <button class="secondary" data-action="cancelDialog">Cancelar</button>
+    </dialog>
+    <script type="module" src="./app.js"></script>
+  </body>
 </html>

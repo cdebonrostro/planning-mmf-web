@@ -459,3 +459,674 @@ select {
     overflow-wrap: anywhere;
   }
 }
+
+/* Interfaz semanal */
+@media screen {
+  :root {
+    --ink: #18374a;
+    --muted: #526c7c;
+    --accent: #08786f;
+    --line: #d7e3e7;
+    --pale: #e5f5f1;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    scroll-padding-top: 72px;
+    accent-color: var(--accent);
+  }
+  body {
+    margin: 0;
+    background: #f3f7f9;
+    color: var(--ink);
+    font:
+      15px/1.45 system-ui,
+      sans-serif;
+  }
+  main,
+  .wrap {
+    width: min(1220px, 94%);
+    margin: auto;
+  }
+  main {
+    padding-bottom: 60px;
+  }
+  .mast,
+  nav {
+    background: white;
+  }
+  .wrap,
+  .row,
+  .weekbar,
+  .brand,
+  .datebox,
+  .preferences,
+  .actions,
+  #views {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .mast .wrap,
+  .row,
+  .preferences {
+    justify-content: space-between;
+  }
+  .mast .wrap {
+    padding: 18px 0;
+  }
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+  h1 {
+    font-size: 22px;
+    letter-spacing: -0.7px;
+    line-height: 1.15;
+  }
+  h2 {
+    font-size: 20px;
+    letter-spacing: -0.45px;
+  }
+  h3 {
+    font-size: 16px;
+  }
+  p,
+  small,
+  .sync {
+    color: var(--muted);
+  }
+  p {
+    margin: 8px 0 14px;
+  }
+  p:empty {
+    display: none;
+  }
+  .sync {
+    font-size: 13px;
+  }
+  #syncStatus::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: #78909c;
+  }
+  #syncStatus.saved::before {
+    background: #14946b;
+  }
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 3px 6px #19374604;
+  }
+  nav .wrap {
+    gap: 28px;
+    flex-wrap: nowrap;
+    overflow: auto;
+  }
+  nav a {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 14px;
+    padding: 12px 0;
+    border-bottom: 3px solid transparent;
+    text-decoration: none;
+  }
+  nav a:hover,
+  nav a[aria-current] {
+    color: var(--accent);
+    border-color: currentColor;
+  }
+  .weekbar {
+    padding: 24px 0;
+    gap: 24px;
+  }
+  .weekbar small {
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 1.6px;
+    color: var(--accent);
+  }
+  #period {
+    font-size: 26px;
+    letter-spacing: -0.8px;
+    line-height: 1.3;
+  }
+  .datebox {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    gap: 0;
+  }
+  .datebox button {
+    background: white;
+    color: var(--ink);
+    border: 0;
+    font-size: 24px;
+    padding: 0;
+    width: 44px;
+  }
+  #week {
+    border: 0;
+    border-inline: 1px solid var(--line);
+    border-radius: 0;
+    padding: 0 10px;
+    height: 30px;
+  }
+  .weekbar .generate {
+    margin-left: auto;
+  }
+  button,
+  select,
+  input {
+    border-radius: 9px;
+    border-color: #cddde2;
+    max-width: 100%;
+  }
+  button {
+    background: var(--accent);
+    border-color: transparent;
+    font-weight: 600;
+    font-size: 14px;
+    margin: 0;
+    padding: 9px 14px;
+  }
+  button.secondary {
+    color: var(--ink);
+    border-color: var(--line);
+  }
+  button:hover:not(:disabled),
+  .choices label:hover {
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+  button:focus-visible,
+  summary:focus-visible,
+  a:focus-visible {
+    outline: 3px solid #2892bb;
+    outline-offset: 2px;
+  }
+  button.generate {
+    padding-inline: 22px;
+    min-height: 48px;
+    font-size: 15px;
+    box-shadow: 0 4px 8px #08786f22;
+  }
+  .generate::after {
+    content: " →";
+    margin-left: 12px;
+  }
+  section {
+    border-color: var(--line);
+    box-shadow: 0 2px 6px #233c5205;
+    border-radius: 16px;
+    padding: 24px;
+    margin: 0 0 18px;
+  }
+  .surgery {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    padding: 0;
+  }
+  .surgery > div {
+    min-width: 0;
+    padding: 22px 24px;
+  }
+  .surgery > div + div {
+    border-left: 1px solid var(--line);
+  }
+  .surgery h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+  }
+  .surgery h2::before {
+    content: "";
+    width: 5px;
+    height: 22px;
+    border-radius: 8px;
+    background: #7660bd;
+  }
+  .surgery div + div h2::before {
+    background: #2887ab;
+  }
+  .surgery p {
+    font-size: 14px;
+    margin: 4px 0 16px;
+  }
+  .choices {
+    margin: 0;
+    gap: 6px;
+  }
+  .choices button,
+  #hystDays label,
+  #dayTabs button {
+    background: white;
+    color: #36566b;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    font-size: 14px;
+    min-height: 44px;
+    margin: 0;
+    padding: 8px 11px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  #hystDays label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+  }
+  #hystDays input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+  }
+  #hystDays label:focus-within {
+    outline: 2px solid #2892bb;
+  }
+  .choices button.active,
+  #hystDays label:has(:checked),
+  #dayTabs button[aria-pressed="true"] {
+    border-color: var(--accent);
+    color: #06665d;
+    background: var(--pale);
+  }
+  .surgery .active::before,
+  #hystDays label:has(:checked)::before {
+    content: "✓";
+    margin-right: 5px;
+  }
+  .daily .row {
+    margin-bottom: 18px;
+  }
+  #totals {
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 14px;
+  }
+  #dayTabs {
+    display: none;
+  }
+  .daygrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .daybox {
+    background: #f5f8fa;
+    border-radius: 12px;
+    padding: 12px;
+    min-width: 0;
+  }
+  .daybox b {
+    font-size: 13px;
+    margin: 14px 0 6px;
+  }
+  .daybox b:first-child {
+    font-size: 16px;
+    margin: 0 0 10px;
+  }
+  .daybox label {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    text-align: left;
+    color: #355369;
+    font-size: 13px;
+    background: transparent;
+    border: 0;
+    margin: 0;
+    min-height: 38px;
+    padding: 5px;
+    line-height: 1.25;
+  }
+  .daybox label::before {
+    content: "";
+    flex: none;
+    width: 15px;
+    height: 15px;
+    border: 1px solid #aebfca;
+    background: white;
+    border-radius: 5px;
+    text-align: center;
+  }
+  .daybox input:checked + label {
+    background: #daf1eb;
+    color: #065d56;
+  }
+  .daybox input:checked + label::before {
+    content: "✓";
+    background: var(--accent);
+    color: white;
+    border-color: transparent;
+  }
+  .daybox label:hover {
+    background: #e9f1f3;
+  }
+  .daybox .choices {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .daybox .choices button {
+    min-width: 0;
+    padding: 4px;
+  }
+  .daybox .choices button.active {
+    background: var(--accent);
+    color: white;
+  }
+  .preferences {
+    padding: 20px 0 14px;
+  }
+  .preferences h3 {
+    margin-bottom: 10px;
+  }
+  summary {
+    padding: 15px 0;
+    color: #1e5763;
+    cursor: pointer;
+    font-weight: 600;
+    border-top: 1px solid var(--line);
+  }
+  details[open] {
+    padding-bottom: 12px;
+  }
+  .actions,
+  #views {
+    margin-top: 14px;
+  }
+  #avail,
+  #out,
+  #skills {
+    margin: 14px 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  #out:not(:has(table)) {
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
+    border-style: dashed;
+  }
+  #avail th {
+    text-align: center;
+  }
+  #avail .status {
+    background: #eef8f3;
+    color: #226a50;
+    border-color: transparent;
+    font-size: 13px;
+    padding: 6px;
+  }
+  #avail .changed {
+    background: #f1eefb;
+    color: #584787;
+  }
+  #avail [data-state="Guardia"] {
+    background: #feeac7;
+    color: #844609;
+  }
+  #avail [data-state="Baja"],
+  #avail [data-state="Inactivo"] {
+    background: #f2f4f6;
+    color: #637480;
+  }
+  .mini button {
+    border-color: var(--line);
+    min-width: 44px;
+  }
+  #avail td {
+    vertical-align: top;
+    border-left: 1px solid #eaf0f3;
+  }
+  #extraPanel {
+    margin: 0 0 18px;
+  }
+  #nextcursor {
+    color: var(--accent);
+  }
+  #roster article {
+    padding: 15px;
+    border-color: var(--line);
+  }
+  #roster [data-move] {
+    background: white;
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  #planning button,
+  #copias button,
+  #history button,
+  #revisions button {
+    margin: 4px 3px;
+  }
+  #alerts .warn {
+    padding: 10px;
+    border-left: 3px solid #e4a359;
+    background: #fffaef;
+    margin: 5px 0;
+  }
+  #alerts {
+    margin-bottom: 16px;
+  }
+  #statusDialog {
+    width: min(480px, 95vw);
+  }
+  #statusButtons {
+    margin: 15px 0;
+  }
+}
+@media screen and (max-width: 1000px) {
+  #dayTabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+  #dayTabs button {
+    font-size: 13px;
+    padding: 6px 2px;
+  }
+  .daygrid {
+    grid-template-columns: 1fr;
+  }
+  .daybox:not(.current) {
+    display: none;
+  }
+  .daybox label {
+    font-size: 15px;
+    min-height: 44px;
+  }
+  .weekbar {
+    gap: 12px;
+  }
+}
+@media screen and (max-width: 760px) {
+  .mast .wrap {
+    gap: 6px;
+    padding: 12px 0;
+  }
+  .sync {
+    font-size: 12px;
+  }
+  .wrap,
+  main {
+    width: calc(100% - 24px);
+  }
+  nav .wrap {
+    gap: 18px;
+  }
+  nav a {
+    font-size: 13px;
+  }
+  h1 {
+    font-size: 19px;
+  }
+  #period {
+    font-size: 21px;
+  }
+  .weekbar {
+    padding: 14px 0;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+  }
+  .weekbar > div:first-child {
+    grid-column: 1/-1;
+  }
+  .weekbar small {
+    display: none;
+  }
+  .datebox {
+    flex-wrap: nowrap;
+    min-width: 0;
+    justify-content: space-between;
+  }
+  #week {
+    min-width: 0;
+    padding: 0 3px;
+    flex: 1;
+    text-align: center;
+  }
+  .datebox button {
+    flex-shrink: 0;
+    width: 38px;
+  }
+  .weekbar .generate {
+    font-size: 13px;
+    padding: 6px 10px;
+    min-height: 46px;
+  }
+  .weekbar .generate::after {
+    display: none;
+  }
+  section,
+  .surgery > div {
+    padding: 16px;
+  }
+  .surgery {
+    grid-template-columns: 1fr;
+  }
+  .surgery > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .surgery h2 {
+    font-size: 17px;
+  }
+  .surgery p {
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+  .surgery .choices button,
+  #hystDays label {
+    font-size: 13px;
+    padding: 7px 10px;
+  }
+  .daily .row {
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+  #roster article {
+    padding: 10px;
+  }
+  #roster .fields {
+    gap: 6px;
+  }
+  #roster input[type="number"] {
+    width: 5rem;
+  }
+}
+@media screen and (max-width: 365px) {
+  .weekbar {
+    grid-template-columns: 1fr;
+  }
+  .weekbar .generate {
+    width: 100%;
+  }
+}
+@media screen and (min-width: 1100px) {
+  #hystDays label,
+  #hystDays button {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+  .surgery .choices {
+    gap: 5px;
+  }
+}
+@media screen and (max-width: 620px) {
+  html {
+    scroll-padding-top: 98px;
+  }
+  nav .wrap {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr 1fr;
+    gap: 0;
+  }
+  nav a {
+    text-align: center;
+    font-size: 13px;
+    padding: 11px 0;
+    min-height: 44px;
+  }
+  nav a[aria-current] {
+    background: var(--pale);
+  }
+  .surgery .choices {
+    gap: 5px;
+  }
+  #hystDays {
+    display: grid;
+    grid-template-columns: 1.32fr 1fr 1fr;
+  }
+  #hystDays label,
+  #hystDays button {
+    justify-content: center;
+    padding-inline: 3px;
+    text-align: center;
+  }
+  #gynButtons button {
+    flex-grow: 1;
+  }
+  #gynButtons button:first-child {
+    flex-basis: 100%;
+  }
+  #gynButtons button:not(:first-child) {
+    padding-inline: 4px;
+    min-width: 38px;
+    font-size: 12px;
+  }
+}
+@media screen {
+  .showLocks { order:1; display:flex; align-items:center; gap:5px; cursor:pointer; min-height:44px }
+  .showLocks input { width:18px; height:18px }
+  #views:not(:has(.showLocks input:checked)) ~ #out .lock:not(:has(input:checked)) { display:none }
+  .planning .lock:has(input:checked) { color:#133f4b; font-weight:700; background:#ffffffbb; border-radius:5px }
+  .planning .lock { cursor:pointer }
+  .planning .pm:empty { display:none }
+}
+#jdOrder { padding:0; max-width:32rem }
+#jdOrder li { display:flex; align-items:center; gap:6px; border-bottom:1px solid #e0e7eb; padding:5px 0 }
+#jdOrder span { flex:1; overflow-wrap:anywhere; font-weight:600 }
+#jdOrder button { min-width:44px }
+#jdOrder button:disabled { opacity:.4 }
+[data-profile-label] { overflow-wrap:anywhere }
+@media screen and (max-width:620px) {
+  #gynButtons { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #gynButtons button:first-child { grid-column:1/-1 }
+  #gynButtons button:not(:first-child) { font-size:14px }
+}
